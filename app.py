@@ -3,7 +3,15 @@ import pandas as pd
 import statsmodels.formula.api as sm
 from datetime import date
 
-st.title('Gull & Grind Dashboard')
+Measures = {
+    'Customers': 'customers',
+    'Total Sales': 'total_sales',
+    'Coffee': 'coffee_sales',
+    'Ice-cream': 'ice_cream_sales',
+    'Food Sales': 'food_sales',
+}
+
+st.title('Gull & Grind Sales Dashboard')
 
 stores = st.multiselect('Choose store',
                        options=[
@@ -21,7 +29,7 @@ selected_dates = st.date_input('Select Date',
                                format='YYYY-MM-DD')
 
 selected_measure = st.selectbox('Select Measure',
-                                ['Customers', 'Total Sales', 'Coffee', 'Ice-cream', 'Food Sales'])
+                                list(Measures.keys()))
 
 overview_tab, trends_tab, patterns_tab, weather_tab, efficiency_tab, forecast_tab = st.tabs([
     'Overview',
