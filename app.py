@@ -52,6 +52,12 @@ overview_tab, trends_tab, patterns_tab, weather_tab, efficiency_tab, forecast_ta
     'Forecast',
 ])
 
+if not stores:
+    st.info('Select at least one store')
+    st.stop()
+
+filtered_data = filter_data(df=raw_data, stores=stores, date_range=selected_dates, measure=selected_measure)
+
 with overview_tab:
     pass
 
