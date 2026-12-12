@@ -20,6 +20,9 @@ selected_dates = st.date_input('Select Date',
                                max_value=date(2025, 12, 31),
                                format='YYYY-MM-DD')
 
+selected_measure = st.selectbox('Select Measure',
+                                ['Customers', 'Total Sales', 'Coffee', 'Ice-cream', 'Food Sales'])
+
 overview_tab, trends_tab, patterns_tab, weather_tab, efficiency_tab, forecast_tab = st.tabs([
     'Overview',
     'Trends',
