@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import statsmodels.formula.api as sm
+from datetime import date
 
 st.title('Gull & Grind Dashboard')
 
@@ -12,6 +13,12 @@ stores = st.multiselect('Choose store',
                            'Brock University Campus',
                            'Niagara Falls Clifton Hill',
                         ])
+
+selected_dates = st.date_input('Select Date',
+                               value=(date(2022, 1, 1), date(2025, 12, 31)),
+                               min_value=date(2022, 1, 1),
+                               max_value=date(2025, 12, 31),
+                               format='YYYY-MM-DD')
 
 overview_tab, trends_tab, patterns_tab, weather_tab, efficiency_tab, forecast_tab = st.tabs([
     'Overview',
