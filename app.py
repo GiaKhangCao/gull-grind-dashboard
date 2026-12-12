@@ -17,31 +17,33 @@ def load_data():
     df['date'] = pd.to_datetime(df['date'])
     return df
 
-def filter_data(df, stores, date_range, measure):
-    start, end = date_range
+def filter_data(df, stores, start, end):
     mask = (
         (df['store_name'].isin(stores))
         & (df['date'] >= pd.Timestamp(start))
         & (df['date'] <= pd.Timestamp(end))
     )
-    column = Measures[measure]
-    return df.loc[mask, ['date', 'store_name', column]]
+    return df.loc[mask]
+
+st.set_page_config(page_title='Gull & Grind Sales Dashboard', layout='wide')
 
 raw_data = load_data()
 
 st.title('Gull & Grind Sales Dashboard')
 
-stores = st.multiselect('Choose store',
-                       options=sorted(raw_data['store_name'].unique()))
+with st.sidebar:
+    st.header('Controls')
+    stores = st.multiselect('Choose store',
+                           options=sorted(raw_data['store_name'].unique()))
 
-selected_dates = st.date_input('Select Date',
-                               value=(date(2022, 1, 1), date(2025, 12, 31)),
-                               min_value=date(2022, 1, 1),
-                               max_value=date(2025, 12, 31),
-                               format='YYYY-MM-DD')
+    selected_dates = st.date_input('Select Date',
+                                   value=(date(2022, 1, 1), date(2025, 12, 31)),
+                                   min_value=date(2022, 1, 1),
+                                   max_value=date(2025, 12, 31),
+                                   format='YYYY-MM-DD')
 
-selected_measure = st.selectbox('Select Measure',
-                                list(Measures.keys()))
+    selected_measure = st.selectbox('Select Measure',
+                                    list(Measures.keys()))
 
 overview_tab, trends_tab, patterns_tab, weather_tab, efficiency_tab, forecast_tab = st.tabs([
     'Overview',
@@ -55,11 +57,50 @@ overview_tab, trends_tab, patterns_tab, weather_tab, efficiency_tab, forecast_ta
 if not stores:
     st.info('Select at least one store')
     st.stop()
+if len(selected_dates) != 2:
+    st.info('Select both a start and an end date')
+    st.stop()
 
-filtered_data = filter_data(df=raw_data, stores=stores, date_range=selected_dates, measure=selected_measure)
+start, end = selected_dates
+filtered_data = filter_data(df=raw_data, stores=stores, start=start, end=end)
+
+last_year = filter_data(raw_data, stores,
+                        pd.Timestamp(start) - pd.DateOffset(years=1),
+                        pd.Timestamp(end) - pd.DateOffset(years=1))
+measure_col = Measures[selected_measure]
+
+def kpis(d):
+    sales = d['total_sales'].sum()
+    customers = d['customers'].sum()
+    hours = d['staff_hours'].sum()
+    return {
+        'Total sales': sales,
+        'Customers': customers,
+        'Sales per customer': sales / customers if customers else 0,
+        'Customers per staff hour': customers / hours if hours else 0,
+    }
+
+KPI_FORMATS = {
+    'Total sales': '${:,.0f}',
+    'Customers': '{:,.0f}',
+    'Sales per customer': '${:,.2f}',
+    'Customers per staff hour': '{:,.2f}',
+}
+
+has_last_year = pd.Timestamp(start) - pd.DateOffset(years=1) >= raw_data['date'].min()
 
 with overview_tab:
-    st.title('Overview')
+    st.header('Overview')
+    now, before = kpis(filtered_data), kpis(last_year)
+    cols = st.columns(4, border=True)
+    for col, (name, value) in zip(cols, now.items()):
+        delta = None
+        if has_last_year and before[name]:
+            delta = f'{(value - before[name]) / before[name]:+.1%} vs last year'
+        col.metric(name, KPI_FORMATS[name].format(value), delta=delta)
+    if not has_last_year:
+        st.caption('No year-earlier comparison: the data starts on '
+                   f"{raw_data['date'].min():%Y-%m-%d}. Pick a start date in 2023 or later to see it.")
 
 with trends_tab:
     st.title('Trends')
