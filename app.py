@@ -59,19 +59,19 @@ if not stores:
 filtered_data = filter_data(df=raw_data, stores=stores, date_range=selected_dates, measure=selected_measure)
 
 with overview_tab:
-    pass
+    st.title('Overview')
 
 with trends_tab:
-    pass
+    st.title('Trends')
 
 with patterns_tab:
-    pass
+    st.title('Patterns')
 
 with weather_tab:
-    pass
+    st.title('Weather')
 
 with efficiency_tab:
-    pass
+    st.title('Efficiency')
 
 with forecast_tab:
-    pass
+    st.title('Forecast')
