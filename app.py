@@ -15,6 +15,8 @@ Measures = {
     'Food Sales': 'food_sales',
 }
 
+FREQ = {'Daily': 'D', 'Weekly': 'W', 'Monthly': 'ME'}
+
 @st.cache_data
 def load_data(file):
     df = pd.read_csv(file)
@@ -71,7 +73,6 @@ filtered_data = filter_data(df=raw_data, stores=stores, start=start, end=end)
 last_year = filter_data(raw_data, stores,
                         pd.Timestamp(start) - pd.DateOffset(years=1),
                         pd.Timestamp(end) - pd.DateOffset(years=1))
-measure_col = Measures[selected_measure]
 
 def kpis(data):
     sales = data['total_sales'].sum()
@@ -121,10 +122,22 @@ with overview_tab:
     )
     st.caption('Each circle is one of the selected stores; bigger circles mean more seats.')
 
-with trends_tab:
+with trends_tab: 
     st.title('Trends')
     frequency = st.selectbox('Select frequency',
                             ['Daily', 'Weekly', 'Monthly'])
+    st.write(frequency)
+
+    measure_col = Measures[selected_measure]
+    trend_data = (
+        filtered_data
+        .set_index('date')
+        .groupby('store_name')[measure_col]
+        .resample(FREQ[frequency])
+        .sum()
+        .reset_index()
+    )
+    st.line_chart(trend_data, x='date', y=measure_col, color='store_name')
 
 with patterns_tab:
     st.title('Patterns')
