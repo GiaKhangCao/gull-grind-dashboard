@@ -123,6 +123,8 @@ with overview_tab:
 
 with trends_tab:
     st.title('Trends')
+    frequency = st.selectbox('Select frequency',
+                            ['Daily', 'Weekly', 'Monthly'])
 
 with patterns_tab:
     st.title('Patterns')
