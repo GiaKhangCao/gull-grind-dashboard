@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import statsmodels.formula.api as sm
 from datetime import date
+import math
 
 gull_grind_daily_sales = 'data/gull_grind_daily_sales.csv'
 gull_grind_stores = 'data/gull_grind_stores.csv'
@@ -92,6 +93,7 @@ KPI_FORMATS = {
 
 has_last_year = pd.Timestamp(start) - pd.DateOffset(years=1) >= raw_data['date'].min()
 measure_col = Measures[selected_measure]
+open_days = filtered_data[filtered_data['open'] == 1]
 
 def get_store_location():
     stores_data = load_data(gull_grind_stores)
@@ -154,7 +156,6 @@ with patterns_tab:
                             ['Day of Week', 'Month', 'Holiday', 'Festival','Brock Session'])
     st.write(pattern_frequency)
 
-    open_days = filtered_data[filtered_data['open'] == 1]
     if pattern_frequency == 'Day of Week':
         avg_by_dow = (
             open_days
@@ -180,6 +181,12 @@ with patterns_tab:
 
 with weather_tab:
     st.title('Weather')
+    min_temp = float(math.floor(filtered_data['temp_high_c'].min()))
+    max_temp = float(math.ceil(filtered_data['temp_high_c'].max()))
+
+    temp_range = st.slider('Select temperature range (°C)', min_value=min_temp, max_value=max_temp, value=(min_temp, max_temp), step=1.0, format='%.0f°C')
+    in_range = open_days[open_days['temp_high_c'].between(*temp_range)]
+    st.scatter_chart(in_range, x='temp_high_c', y=measure_col, color='store_name')
 
 with efficiency_tab:
     st.title('Efficiency')
