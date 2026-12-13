@@ -15,8 +15,6 @@ Measures = {
     'Food Sales': 'food_sales',
 }
 
-FREQ = {'Daily': 'D', 'Weekly': 'W', 'Monthly': 'ME'}
-
 @st.cache_data
 def load_data(file):
     df = pd.read_csv(file)
@@ -93,6 +91,7 @@ KPI_FORMATS = {
 }
 
 has_last_year = pd.Timestamp(start) - pd.DateOffset(years=1) >= raw_data['date'].min()
+measure_col = Measures[selected_measure]
 
 def get_store_location():
     stores_data = load_data(gull_grind_stores)
@@ -123,24 +122,61 @@ with overview_tab:
     st.caption('Each circle is one of the selected stores; bigger circles mean more seats.')
 
 with trends_tab: 
+    FREQ = {'Daily': 'D', 'Weekly': 'W', 'Monthly': 'ME'}
     st.title('Trends')
-    frequency = st.selectbox('Select frequency',
+    trend_frequency = st.selectbox('Select frequency for trend',
                             ['Daily', 'Weekly', 'Monthly'])
-    st.write(frequency)
+    st.write(trend_frequency)
 
-    measure_col = Measures[selected_measure]
     trend_data = (
         filtered_data
         .set_index('date')
         .groupby('store_name')[measure_col]
-        .resample(FREQ[frequency])
+        .resample(FREQ[trend_frequency])
         .sum()
         .reset_index()
     )
     st.line_chart(trend_data, x='date', y=measure_col, color='store_name')
 
 with patterns_tab:
+    PATTERN_FREQ = {
+        'Holiday': 'holiday',
+        'Festival': 'event',
+        'Brock Session': 'brock_session',
+    }
+    
+    #Used to sort day of week, and month
+    DAY_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+    MONTH_ORDER = ['January', 'February', 'March', 'April', 'May', 'June',
+                'July', 'August', 'September', 'October', 'November', 'December']
     st.title('Patterns')
+    pattern_frequency = st.selectbox('Select frequency for pattern',
+                            ['Day of Week', 'Month', 'Holiday', 'Festival','Brock Session'])
+    st.write(pattern_frequency)
+
+    open_days = filtered_data[filtered_data['open'] == 1]
+    if pattern_frequency == 'Day of Week':
+        avg_by_dow = (
+            open_days
+            .groupby([open_days['date'].dt.day_name(), 'store_name'])[measure_col]
+            .mean()
+            .unstack()
+        ).reindex(DAY_ORDER)
+    elif pattern_frequency == 'Month':
+        avg_by_dow = (
+            open_days
+            .groupby([open_days['date'].dt.month_name(), 'store_name'])[measure_col]
+            .mean()
+            .unstack()
+        ).reindex(MONTH_ORDER)
+    else:
+        avg_by_dow = (
+            open_days
+            .groupby([open_days[PATTERN_FREQ[pattern_frequency]], 'store_name'])[measure_col]
+            .mean()
+            .unstack()
+        )
+    st.bar_chart(avg_by_dow, sort=False)
 
 with weather_tab:
     st.title('Weather')
