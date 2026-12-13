@@ -3,6 +3,10 @@ import pandas as pd
 import statsmodels.formula.api as sm
 from datetime import date
 
+gull_grind_daily_sales = 'data/gull_grind_daily_sales.csv'
+gull_grind_stores = 'data/gull_grind_stores.csv'
+gull_grind_calendar_2026 = 'data/gull_grind_calendar_2026.csv'
+
 Measures = {
     'Customers': 'customers',
     'Total Sales': 'total_sales',
@@ -12,8 +16,8 @@ Measures = {
 }
 
 @st.cache_data
-def load_data():
-    df = pd.read_csv('data/gull_grind_daily_sales.csv')
+def load_data(file):
+    df = pd.read_csv(file)
     df['date'] = pd.to_datetime(df['date'])
     return df
 
@@ -27,7 +31,7 @@ def filter_data(df, stores, start, end):
 
 st.set_page_config(page_title='Gull & Grind Sales Dashboard', layout='wide')
 
-raw_data = load_data()
+raw_data = load_data(gull_grind_daily_sales)
 
 st.title('Gull & Grind Sales Dashboard')
 
