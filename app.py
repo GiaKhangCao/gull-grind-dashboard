@@ -18,10 +18,10 @@ Measures = {
 @st.cache_data
 def load_data(file):
     df = pd.read_csv(file)
-    df['date'] = pd.to_datetime(df['date'])
     return df
 
 def filter_data(df, stores, start, end):
+    df['date'] = pd.to_datetime(df['date'])
     mask = (
         (df['store_name'].isin(stores))
         & (df['date'] >= pd.Timestamp(start))
@@ -73,10 +73,10 @@ last_year = filter_data(raw_data, stores,
                         pd.Timestamp(end) - pd.DateOffset(years=1))
 measure_col = Measures[selected_measure]
 
-def kpis(d):
-    sales = d['total_sales'].sum()
-    customers = d['customers'].sum()
-    hours = d['staff_hours'].sum()
+def kpis(data):
+    sales = data['total_sales'].sum()
+    customers = data['customers'].sum()
+    hours = data['staff_hours'].sum()
     return {
         'Total sales': sales,
         'Customers': customers,
@@ -93,6 +93,11 @@ KPI_FORMATS = {
 
 has_last_year = pd.Timestamp(start) - pd.DateOffset(years=1) >= raw_data['date'].min()
 
+def get_store_location():
+    stores_data = load_data(gull_grind_stores)
+    stores_data['size'] = stores_data['seats'] * 40   # radius in meters
+    return stores_data
+    
 with overview_tab:
     st.header('Overview')
     now, before = kpis(filtered_data), kpis(last_year)
@@ -105,6 +110,16 @@ with overview_tab:
     if not has_last_year:
         st.caption('No year-earlier comparison: the data starts on '
                    f"{raw_data['date'].min():%Y-%m-%d}. Pick a start date in 2023 or later to see it.")
+
+    stores_location = get_store_location()
+    st.map(
+        stores_location[stores_location['store_name'].isin(stores)],
+        latitude='latitude',
+        longitude='longitude',
+        size='size',
+        zoom=9,
+    )
+    st.caption('Each circle is one of the selected stores; bigger circles mean more seats.')
 
 with trends_tab:
     st.title('Trends')
