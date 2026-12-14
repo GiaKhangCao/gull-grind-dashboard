@@ -186,7 +186,22 @@ with weather_tab:
 
     temp_range = st.slider('Select temperature range (°C)', min_value=min_temp, max_value=max_temp, value=(min_temp, max_temp), step=1.0, format='%.0f°C')
     in_range = open_days[open_days['temp_high_c'].between(*temp_range)]
-    st.scatter_chart(in_range, x='temp_high_c', y=measure_col, color='store_name')
+
+    st.subheader('Stores vs daily temperature')
+    st.scatter_chart(in_range, x='temp_high_c', y=measure_col, color='store_name', x_label='Daily high temperature (°C)')
+
+    rain_data = (
+        open_days
+        .assign(day_type=open_days['precip_mm'].gt(0).map({True: 'Rainy', False: 'Dry'}))
+        .groupby(['store_name', 'day_type'])[measure_col]
+        .mean()
+        .unstack()
+    )
+
+    st.subheader('Average day: rainy vs dry')
+    st.bar_chart(rain_data, stack=False, x_label='Store')
+    st.caption('Each pair of bars compares an average rainy day with an average dry day at that store; '
+            'a shorter rainy bar means rain keeps customers away.')
 
 with efficiency_tab:
     st.title('Efficiency')
