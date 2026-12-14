@@ -264,5 +264,15 @@ with about_data_tab:
     closed_days.loc['Total'] = total_closed_day
     st.write(closed_days)
 
+    st.subheader('Values were missing')
+    missing = (
+        filtered_data
+        .drop(columns=['holiday', 'event'])
+        .isna()
+        .sum()
+    )
+    missing = missing[missing > 0].rename('Number of missing values').rename_axis('Column').to_frame()
+    st.write(missing)
+
 with forecast_tab:
     st.title('Forecast')
