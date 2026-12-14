@@ -16,6 +16,8 @@ Measures = {
     'Food Sales': 'food_sales',
 }
 
+FREQ = {'Daily': 'D', 'Weekly': 'W', 'Monthly': 'ME'}
+
 @st.cache_data
 def load_data(file):
     df = pd.read_csv(file)
@@ -124,7 +126,6 @@ with overview_tab:
     st.caption('Each circle is one of the selected stores; bigger circles mean more seats.')
 
 with trends_tab: 
-    FREQ = {'Daily': 'D', 'Weekly': 'W', 'Monthly': 'ME'}
     st.title('Trends')
     trend_frequency = st.selectbox('Select frequency for trend',
                             ['Daily', 'Weekly', 'Monthly'])
@@ -205,6 +206,33 @@ with weather_tab:
 
 with efficiency_tab:
     st.title('Efficiency')
+    st.subheader('Tracking sales per customer and customers per staff hour')
+    efficiency_freq = st.selectbox('Select frequency for efficiency',
+                                   ['Daily', 'Weekly', 'Monthly'])
+
+    tracking_data = (
+        open_days
+        .dropna(subset=['total_sales', 'customers', 'staff_hours'])
+        .set_index('date')
+        .groupby('store_name')[['total_sales', 'customers', 'staff_hours']]
+        .resample(FREQ[efficiency_freq])
+        .sum()
+        .reset_index()
+    )
+    tracking_data = tracking_data.assign(
+        sales_per_customer = open_days['total_sales'] / open_days['customers'],
+        customers_per_staff_hour = open_days['customers'] / open_days['staff_hours']
+    )
+
+    st.write('**Sales per customer**')
+    st.line_chart(tracking_data, x='date', y='sales_per_customer', color='store_name', x_label='Date', y_label='Sales per customer ($)')
+    st.caption('Each line shows how much an average customer spent at that store; '
+               'a rising line means customers are spending more per visit.')
+
+    st.write('**Customers per staff hour**')
+    st.line_chart(tracking_data, x='date', y='customers_per_staff_hour', color='store_name', x_label='Date', y_label='Customers per staff hour')
+    st.caption('Each line shows how many customers one hour of staff time served; '
+               'higher means the store is running leaner.')
 
 with forecast_tab:
     st.title('Forecast')
