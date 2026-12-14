@@ -18,6 +18,10 @@ Measures = {
 
 FREQ = {'Daily': 'D', 'Weekly': 'W', 'Monthly': 'ME'}
 
+DAY_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+MONTH_ORDER = ['January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December']
+
 @st.cache_data
 def load_data(file):
     df = pd.read_csv(file)
@@ -149,9 +153,6 @@ with patterns_tab:
     }
     
     #Used to sort day of week, and month
-    DAY_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
-    MONTH_ORDER = ['January', 'February', 'March', 'April', 'May', 'June',
-                'July', 'August', 'September', 'October', 'November', 'December']
     st.title('Patterns')
     pattern_frequency = st.selectbox('Select frequency for pattern',
                             ['Day of Week', 'Month', 'Holiday', 'Festival','Brock Session'])
@@ -198,7 +199,6 @@ with weather_tab:
         .mean()
         .unstack()
     )
-
     st.subheader('Average day: rainy vs dry')
     st.bar_chart(rain_data, stack=False, x_label='Store')
     st.caption('Each pair of bars compares an average rainy day with an average dry day at that store; '
@@ -233,6 +233,20 @@ with efficiency_tab:
     st.line_chart(tracking_data, x='date', y='customers_per_staff_hour', color='store_name', x_label='Date', y_label='Customers per staff hour')
     st.caption('Each line shows how many customers one hour of staff time served; '
                'higher means the store is running leaner.')
+
+    st.subheader('Compare promotion days with ordinary days on the same weekday')
+    promo_ordinary_data = (
+        open_days
+        .groupby([open_days['date'].dt.day_name(), 'promo'])[measure_col]
+        .mean()
+        .unstack()
+        .rename(columns={0: 'Ordinary day', 1: 'Promotion day'})
+        .reindex(DAY_ORDER)
+    )
+    st.bar_chart(promo_ordinary_data, stack=False, sort=False,
+                 x_label='Day of week', y_label=f'Average {selected_measure.lower()} per open day')
+    st.caption('Each pair of bars compares an average promotion day with an average ordinary day '
+               'on the same weekday; a taller promotion bar means the promotion paid off on that day.')
 
 with forecast_tab:
     st.title('Forecast')
