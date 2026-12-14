@@ -56,12 +56,13 @@ with st.sidebar:
     selected_measure = st.selectbox('Select Measure',
                                     list(Measures.keys()))
 
-overview_tab, trends_tab, patterns_tab, weather_tab, efficiency_tab, forecast_tab = st.tabs([
+overview_tab, trends_tab, patterns_tab, weather_tab, efficiency_tab, about_data_tab, forecast_tab = st.tabs([
     'Overview',
     'Trends',
     'Patterns',
     'Weather',
     'Efficiency',
+    'About the data',
     'Forecast',
 ])
 
@@ -247,6 +248,9 @@ with efficiency_tab:
                  x_label='Day of week', y_label=f'Average {selected_measure.lower()} per open day')
     st.caption('Each pair of bars compares an average promotion day with an average ordinary day '
                'on the same weekday; a taller promotion bar means the promotion paid off on that day.')
+
+with about_data_tab:
+    st.title('About the data')
 
 with forecast_tab:
     st.title('Forecast')
