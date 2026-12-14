@@ -251,6 +251,18 @@ with efficiency_tab:
 
 with about_data_tab:
     st.title('About the data')
+    st.subheader('Closed days')
+    closed_days = (
+        (filtered_data['open'] == 0)
+        .groupby(filtered_data['store_name'])
+        .sum()
+        .rename('Closed days')
+        .rename_axis('Store name')
+        .to_frame()
+    )
+    total_closed_day = closed_days.sum()
+    closed_days.loc['Total'] = total_closed_day
+    st.write(closed_days)
 
 with forecast_tab:
     st.title('Forecast')
