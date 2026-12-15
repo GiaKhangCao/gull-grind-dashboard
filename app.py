@@ -251,6 +251,7 @@ with efficiency_tab:
 
 with about_data_tab:
     st.title('About the data')
+    st.caption('This tab covers the full dataset (2022–2025, all stores), regardless of the sidebar filters.')
     st.subheader('Closed days')
     closed_days = (
         (raw_data['open'] == 0)
@@ -263,7 +264,7 @@ with about_data_tab:
     total_closed_day = closed_days.sum()
     closed_days.loc['Total'] = total_closed_day
     st.write(closed_days)
-    st.write('Closed days are not slow days, so they are not included when calculating average')
+    st.write('Closed days are not slow days, so they are excluded from calculations')
 
     st.subheader('Values were missing')
     missing = (
@@ -274,6 +275,8 @@ with about_data_tab:
     )
     missing = missing[missing > 0].rename('Number of missing values').rename_axis('Column').to_frame()
     st.write(missing)
+    st.write('Sales and customer figures are missing for 8 store day. Daily high temperature is missing for 30 rows.' \
+            'These rows were excluded from the calculations that need them rather than filled in. I did not replace the gapes with zero, because the stores were open and recording zero sales wold understate them.')
 
 with forecast_tab:
     st.title('Forecast')
