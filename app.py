@@ -253,8 +253,8 @@ with about_data_tab:
     st.title('About the data')
     st.subheader('Closed days')
     closed_days = (
-        (filtered_data['open'] == 0)
-        .groupby(filtered_data['store_name'])
+        (raw_data['open'] == 0)
+        .groupby(raw_data['store_name'])
         .sum()
         .rename('Closed days')
         .rename_axis('Store name')
@@ -263,10 +263,11 @@ with about_data_tab:
     total_closed_day = closed_days.sum()
     closed_days.loc['Total'] = total_closed_day
     st.write(closed_days)
+    st.write('Closed days are not slow days, so they are not included when calculating average')
 
     st.subheader('Values were missing')
     missing = (
-        filtered_data
+        raw_data
         .drop(columns=['holiday', 'event'])
         .isna()
         .sum()
