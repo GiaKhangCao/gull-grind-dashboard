@@ -214,6 +214,11 @@ with trends_tab:
         .reset_index()
     )
     st.line_chart(trend_data, x='date', y=measure_col, color='store_name')
+    period_name = {'Daily': 'day', 'Weekly': 'week', 'Monthly': 'month'}[trend_frequency]
+    st.caption(f'Each line is one store\'s total {selected_measure.lower()} for each {period_name}; '
+               'a line that climbs over the years means the store is growing, and peaks and dips that '
+               'repeat every year are seasonal swings. The first and last points can be low when the '
+               f'selected dates cover only part of that {period_name}.')
 
 with patterns_tab:
     PATTERN_FREQ = {
@@ -250,6 +255,19 @@ with patterns_tab:
             .unstack()
         )
     st.bar_chart(avg_by_dow, sort=False)
+    group_name = {
+        'Day of Week': 'day of the week',
+        'Month': 'month',
+        'Holiday': 'holiday',
+        'Festival': 'festival',
+        'Brock Session': 'stage of the Brock University year',
+    }[pattern_frequency]
+    st.caption(f'Each group of bars is one {group_name}, with one bar per store showing its average '
+               f'{selected_measure.lower()} on an open day; a taller bar means a busier day for that store. '
+               'Closed days are left out.')
+    if pattern_frequency in ('Holiday', 'Festival'):
+        st.caption(f'Only {group_name} days are shown. To tell whether a {group_name} is busier than usual, '
+                   'compare its bars with the same store\'s bars in the Day of Week view.')
 
 with weather_tab:
     st.title('Weather')
